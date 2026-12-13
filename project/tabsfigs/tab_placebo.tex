@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Reduced-form discontinuities at the real and placebo cutoffs}
+\begin{tabular}{lcccccccc}
+\hline\hline
+ & Trips/week & Km/week & Km/trip & Min/trip & To PGF & From PGF & To downtown & From downtown \\
+\hline
+Age 25, real cutoff & 2.17*** & 16.67*** & -0.11 & -0.17 & 0.44*** & 0.34*** & 1.15*** & 0.93*** \\
+ & (0.43) & (4.30) & (0.10) & (0.27) & (0.11) & (0.11) & (0.24) & (0.20) \\
+Age 24, ages under 25 & -0.14 & -6.57 & 0.68*** & 1.40*** & -0.15 & -0.27 & 0.08 & -0.14 \\
+ & (0.99) & (8.00) & (0.26) & (0.62) & (0.26) & (0.24) & (0.55) & (0.55) \\
+Age 26, ages 25 and over & 0.79 & 12.55 & 0.19 & 0.36 & 0.25 & 0.05 & 0.35 & -0.30 \\
+ & (2.45) & (20.66) & (0.34) & (0.83) & (0.53) & (0.33) & (1.22) & (0.62) \\
+Age 25, riders not on the RNU & -0.13 & -1.74 & -0.01 & -0.11 & -0.10 & -0.11* & -0.01 & 0.01 \\
+ & (0.30) & (2.57) & (0.09) & (0.19) & (0.09) & (0.07) & (0.18) & (0.18) \\
+\hline\hline
+\end{tabular}
+\begin{minipage}{0.95\textwidth}\footnotesize \vspace{0.5em} Data: placeholder application and card data built in 1\_simulate\_data.R to match the structure I expect from CETUD; application data cover applicants, card data cover every rider with a card registered to a national ID. Station coordinates are from Google Maps. I report the local linear estimate with a triangular kernel and, in parentheses, the robust bias-corrected standard error (Calonico, Cattaneo and Titiunik, 2014). The sample is riders on the RNU who applied for the social fare as students and held a registered card before it was announced on 7 September 2026. Each cell is a reduced form on the change in the outcome at its own optimal bandwidth. Only the first row should show an effect. Riders not on the RNU cannot get the social fare at any age. * p<0.10, ** p<0.05, *** p<0.01.\end{minipage}
+\end{table}

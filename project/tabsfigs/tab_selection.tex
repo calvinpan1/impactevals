@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Effect on trips per week when students over 25 apply less often}
+\begin{tabular}{lcccc}
+\hline\hline
+ & Density test p-value & Estimate & Lower bound & Upper bound \\
+\hline
+Students over 25 apply as often as students under 25 & 0.757 & 2.64*** & 2.64 & 2.64 \\
+ &  & (0.62) &  &  \\
+Half of students over 25 do not apply, at random & 0.144 & 2.69*** & 0.21 & 4.38 \\
+ &  & (0.68) &  &  \\
+Half do not apply: the lightest riders & 0.056 & 1.29 & -1.74 & 3.81 \\
+ &  & (0.89) &  &  \\
+Half do not apply: those whose riding would fall & 0.052 & 0.72 & -2.43 & 3.18 \\
+ &  & (0.84) &  &  \\
+Half do not apply: those whose riding would rise & 0.081 & 4.48*** & 1.98 & 6.37 \\
+ &  & (0.51) &  &  \\
+Every RNU cardholder, applicant or not &  & 2.26** &  &  \\
+ &  & (0.97) &  &  \\
+\hline\hline
+\end{tabular}
+\begin{minipage}{0.95\textwidth}\footnotesize \vspace{0.5em} Data: placeholder application and card data built in 1\_simulate\_data.R to match the structure I expect from CETUD; application data cover applicants, card data cover every rider with a card registered to a national ID. Station coordinates are from Google Maps. Each row except the last drops half of the student applicants 25 and over, chosen as described, and re-estimates the fuzzy RD at the bandwidth of the main estimate. Bounds trim the applicants under 25 with no counterpart over 25, as measured by the density gap at 25, from the top or bottom of the outcome (Lee, 2009; Gerard, Rokkanen and Rothe, 2020). The last row uses every RNU rider with a registered card before the announcement, at its own optimal bandwidth; nobody in it is selected on applying. * p<0.10, ** p<0.05, *** p<0.01.\end{minipage}
+\end{table}

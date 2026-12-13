@@ -1,0 +1,6 @@
+"",Trips/week,Km/week,Km/trip,Min/trip,To PGF,From PGF,To downtown,From downtown
+"Riders in the bandwidth, no station fixed effects","1,356","1,318",999,"1,042","1,205","1,345","1,497","1,447"
+"Riders needed, no station fixed effects",426,525,"","",670,"1,875",568,791
+"Riders in the bandwidth, origin station fixed effects","1,368","1,276","1,071","1,082","1,211","1,208","1,433","1,484"
+"Riders needed, origin station fixed effects",402,438,"","",611,"1,833",547,676
+Effect to detect,2.61,20.68,"","",0.49,0.28,1.26,0.87

@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Effect of the social fare on BRT use, fuzzy RD at age 25}
+\begin{tabular}{lcccccccc}
+\hline\hline
+ & Trips/week & Km/week & Km/trip & Min/trip & To PGF & From PGF & To downtown & From downtown \\
+\hline
+Social fare, no station fixed effects & 2.64*** & 19.88*** & -0.13 & -0.20 & 0.53*** & 0.40*** & 1.39*** & 1.13*** \\
+ & (0.52) & (4.66) & (0.12) & (0.31) & (0.13) & (0.12) & (0.28) & (0.23) \\
+First-stage F & 597.5 & 578.6 & 424.6 & 445.0 & 524.7 & 592.0 & 663.6 & 644.9 \\
+Social fare, origin station fixed effects & 2.69*** & 21.19*** & -0.15 & -0.24 & 0.53*** & 0.37*** & 1.39*** & 1.00*** \\
+ & (0.50) & (4.31) & (0.11) & (0.30) & (0.12) & (0.12) & (0.27) & (0.21) \\
+First-stage F & 615.8 & 572.0 & 473.6 & 480.4 & 541.2 & 540.9 & 649.1 & 667.2 \\
+Mean before, ages 25 to 25 + bandwidth & 7.84 & 62.04 & 7.82 & 23.27 & 1.48 & 0.83 & 3.79 & 2.61 \\
+Bandwidth, years & 3.04 & 2.97 & 2.29 & 2.39 & 2.73 & 3.02 & 3.34 & 3.25 \\
+Observations & 1,356 & 1,318 & 999 & 1,042 & 1,205 & 1,345 & 1,497 & 1,447 \\
+\hline\hline
+\end{tabular}
+\begin{minipage}{0.95\textwidth}\footnotesize \vspace{0.5em} Data: placeholder application and card data built in 1\_simulate\_data.R to match the structure I expect from CETUD; application data cover applicants, card data cover every rider with a card registered to a national ID. Station coordinates are from Google Maps. I report the local linear estimate with a triangular kernel and, in parentheses, the robust bias-corrected standard error (Calonico, Cattaneo and Titiunik, 2014). The sample is riders on the RNU who applied for the social fare as students and held a registered card before it was announced on 7 September 2026. The outcome is the change from 1 May to 6 September 2026 to 15 February to 30 April 2027. Treatment is approval for the social fare. Origin station fixed effects pool stations with fewer than 30 riders in the sample. Downtown is the seven stations from Papa Gueye Fall to Sacré-Cœur. Km per week is average trip length times trips per week. * p<0.10, ** p<0.05, *** p<0.01.\end{minipage}
+\end{table}

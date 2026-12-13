@@ -11,3 +11,9 @@
 
 # Challenge 3
 /challenge3_dakar_rd_montecarlo/rawdata
+
+# Project: data unzipped from project/zipped_data by 0_master.R
+/project/raw_data/card_trips
+/project/raw_data/applications.csv
+/project/raw_data/data_problems_injected.csv
+/project/gen_datasets

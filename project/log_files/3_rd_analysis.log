@@ -1,0 +1,474 @@
+Run on 2026-12-12 23:05:59 
+
+
+> persons <- readRDS(file.path(gendatapath, "persons.rds"))
+
+> pm <- readRDS(file.path(gendatapath, "person_month.rds"))
+
+> od_social <- readRDS(file.path(gendatapath, "od_social.rds"))
+
+> stations <- fread(file.path(rawdatapath, "stations.csv"), 
++     encoding = "UTF-8")
+
+> persons[, `:=`(rv, cutoff_age - age)]
+
+> rd <- persons[rnu == 1 & has_pre_card == 1 & categorie == 
++     "etudiant"]
+
+> rd[, `:=`(origin_group, fifelse(origin %in% rd[, .N, 
++     by = origin][N >= 30, origin], origin, "pooled"))]
+
+> origin_fe <- model.matrix(~origin_group, rd)[, -1]
+
+> nonrnu <- persons[rnu == 0 & has_pre_card == 1]
+
+> outcomes <- outcome_info$outcome
+
+> window <- 7
+
+> tidy_rd <- function(fit) {
++     if (is.null(fit)) 
++         return(data.table(coef = NA, se = NA, p = NA, h = NA, 
++             n = NA, f = NA))
++     data.table(coef = fit$coef[1], se = fit$se[3], p = fit$pv[3], 
++         h = fit$bws[1, 1], n = sum(fit$N_h), f = if (is.null(fit$tau_T)) 
++     .... [TRUNCATED] 
+
+> try_rd <- function(expr) tryCatch(expr, error = function(e) NULL)
+
+> riders_pre <- persons[rnu == 1 & has_pre_card == 1]
+
+> riders_post <- persons[rnu == 1 & trips_week_post > 
++     0]
+
+> dens_pre <- rddensity(X = riders_pre$age, c = cutoff_age)
+
+> dens_post <- rddensity(X = riders_post$age, c = cutoff_age)
+
+> dens_rd <- rddensity(X = rd$age, c = cutoff_age)
+
+> fs <- rdrobust(y = rd$treated, x = rd$rv, c = 0)
+
+> rnu_check <- rdrobust(y = persons[has_pre_card == 
++     1, rnu], x = persons[has_pre_card == 1, rv], c = 0)
+
+> validity <- rbind(data.table(test = "density_pre", 
++     stat = dens_pre$test$t_jk, p = dens_pre$test$p_jk, n = nrow(riders_pre)), 
++     data.table(test = "density_post", stat = dens_post$test$t_jk, 
++         p = dens_post$test$p_jk, n = nrow(riders_post)), data.table(test = "density_sample", 
+ .... [TRUNCATED] 
+
+> validity[, `:=`(se, c(NA, NA, NA, fs$se[3], rnu_check$se[3]))]
+
+> print(validity)
+             test        stat            p     n         se
+           <char>       <num>        <num> <int>      <num>
+1:    density_pre  0.15803624 8.744282e-01 39793         NA
+2:   density_post -1.53927843 1.237363e-01 63206         NA
+3: density_sample  0.31000557 7.565567e-01  4561         NA
+4:    first_stage  0.83962893 1.091880e-91  1380 0.04135482
+5:       rnu_jump -0.01336585 4.984571e-01  6937 0.02401890
+
+> main <- list()
+
+> plots <- list()
+
+> for (o in outcomes) {
++     y <- rd[[paste0("d_", o)]]
++     fit_nofe <- rdrobust(y = y, x = rd$rv, c = 0, fuzzy = rd$treated)
++     fit_fe <- try_rd(rdrobust(y = y, x = rd$rv, c = 0, fuzzy = rd$treated, 
++         covs = origin_fe))
++     for (fe in c("no", "yes")) {
++         fit <- if (fe == "n ..." ... [TRUNCATED] 
+
+> main <- rbindlist(main)
+
+> print(main)
+          outcome     fe       coef        se            p        h     n
+           <char> <char>      <num>     <num>        <num>    <num> <int>
+ 1:    trips_week     no  2.6354888 0.5226849 3.758366e-07 3.042714  1356
+ 2:    trips_week    yes  2.6915925 0.5046145 6.111929e-08 3.073241  1368
+ 3:       km_week     no 19.8759000 4.6570528 1.362711e-05 2.965542  1318
+ 4:       km_week    yes 21.1923578 4.3085824 4.162311e-07 2.886222  1276
+ 5:        avg_km     no -0.1338713 0.1212121 1.715674e-01 2.286728   999
+ 6:        avg_km    yes -0.1482047 0.1140923 1.007535e-01 2.448497  1071
+ 7:       avg_min     no -0.1985177 0.3137956 4.466303e-01 2.386082  1042
+ 8:       avg_min    yes -0.2411157 0.3008707 3.215599e-01 2.479020  1082
+ 9:        to_pgf     no  0.5313543 0.1313686 3.682654e-05 2.734671  1205
+10:        to_pgf    yes  0.5341813 0.1247894 9.305693e-06 2.748845  1211
+11:      from_pgf     no  0.3951298 0.1164130 3.686584e-04 3.020485  1345
+12:      from_pgf    yes  0.3712202 0.1208184 1.571816e-03 2.747484  1208
+13:   to_downtown     no  1.3946470 0.2772462 2.409513e-07 3.341647  1497
+14:   to_downtown    yes  1.3870217 0.2745425 2.404215e-07 3.221566  1433
+15: from_downtown     no  1.1326090 0.2295181 4.389840e-07 3.252183  1447
+16: from_downtown    yes  0.9978793 0.2129642 3.062736e-06 3.310480  1484
+           f   pre_mean        itt    itt_pct   late_pct
+       <num>      <num>      <num>      <num>      <num>
+ 1: 597.4526  7.8391507  2.2118899 28.2159378 33.6195704
+ 2: 615.8424  7.8288292  2.1903422 27.9779025 34.3805236
+ 3: 578.6417 62.0359559 16.6596763 26.8548716 32.0393225
+ 4: 571.9554 61.8525159 17.0978105 27.6428699 34.2627256
+ 5: 424.5809  7.8170583 -0.1115646 -1.4271937 -1.7125536
+ 6: 473.6315  7.8291387 -0.1117992 -1.4279882 -1.8929887
+ 7: 445.0327 23.2680397 -0.1653654 -0.7106977 -0.8531777
+ 8: 480.3860 23.3084858 -0.1803553 -0.7737754 -1.0344546
+ 9: 524.6694  1.4809172  0.4440341 29.9837242 35.8800858
+10: 541.1576  1.4776466  0.4295406 29.0692407 36.1508144
+11: 592.0408  0.8286835  0.3315197 40.0055898 47.6816313
+12: 540.8523  0.8245364  0.2777640 33.6872981 45.0216823
+13: 663.5580  3.7854089  1.1708498 30.9306035 36.8427043
+14: 649.1261  3.7373804  1.1209805 29.9937500 37.1121371
+15: 644.8845  2.6105806  0.9516485 36.4535178 43.3853308
+16: 667.2004  2.6527384  0.7676081 28.9364435 37.6169527
+
+> balance <- list()
+
+> for (o in outcomes) {
++     h <- main[outcome == o & fe == "no", h]
++     fit_pre <- rdrobust(y = rd[[paste0(o, "_pre")]], x = rd$rv, 
++         c = 0, h = h)
++     fit_post <- rdrobust(y = rd[[paste0(o, "_post")]], x = rd$rv, 
++         c = 0, h = h)
++     near <- rd[age >= cutoff_age & age <= cu .... [TRUNCATED] 
+
+> balance <- rbindlist(balance)
+
+> placebo <- list()
+
+> below <- rd[age < cutoff_age]
+
+> above <- rd[age >= cutoff_age]
+
+> for (o in outcomes) {
++     v <- paste0("d_", o)
++     fit_25 <- rdrobust(y = rd[[v]], x = rd$rv, c = 0)
++     fit_24 <- try_rd(rdrobust(y = below[[v]], x = 24 - below$age, 
++         c = 0))
++     fit_26 <- try_rd(rdrobust(y = above[[v]], x = 26 - above$age, 
++         c = 0))
++     fit_nonrnu <- .... [TRUNCATED] 
+
+> placebo <- rbindlist(placebo)
+
+> bw <- list()
+
+> for (o in outcomes) {
++     y <- rd[[paste0("d_", o)]]
++     h_star <- main[outcome == o & fe == "no", h]
++     for (m in c(0.5, 0.75, 1, 1.25, 1.5, 2)) {
++         fit_nofe <- try_rd(rdrobust(y = y, x = rd$rv, c = 0, 
++             fuzzy = rd$treated, h = m * h_star))
++         fit_fe <- try_rd(r .... [TRUNCATED] 
+
+> bw <- rbindlist(bw)
+
+> months <- sort(unique(pm$month))
+
+> pm <- merge(pm, rd[, c("id", "rv", "treated", "origin_group", 
++     paste0(outcomes, "_pre")), with = FALSE], by = "id")
+
+> es <- list()
+
+> for (o in outcomes) {
++     h <- main[outcome == o & fe == "no", h]
++     for (mo in months) {
++         d <- pm[month == mo]
++         y <- d[[o]] - d[[paste0(o, "_pre")]]
++         fe_m <- model.matrix(~origin_group, d)[, -1]
++         fit_nofe <- try_rd(rdrobust(y = y, x = d$rv, c = 0, fuzzy =  .... [TRUNCATED] 
+
+> es <- rbindlist(es)
+
+> month_index <- function(m) as.integer(substr(m, 1, 
++     4)) * 12 + as.integer(substr(m, 6, 7))
+
+> es[, `:=`(rel_approval, month_index(month) - month_index(format(date_approval, 
++     "%Y-%m")))]
+
+> es[, `:=`(rel_announcement, month_index(month) - month_index(format(date_announcement, 
++     "%Y-%m")))]
+
+> es[, `:=`(lo = coef - 1.96 * se, hi = coef + 1.96 * 
++     se)]
+
+> h_sel <- main[outcome == "trips_week" & fe == "no", 
++     h]
+
+> older <- rd[age >= cutoff_age]
+
+> set.seed(20270116)
+
+> dropped <- list(holds = character(0), random = sample(older$id, 
++     nrow(older)%/%2), light_riders = older[order(trips_week_pre)][seq_len(.N%/%2), 
++     id], riding_falls = older[order(d_trips_week)][seq_len(.N%/%2), 
++     id], riding_rises = older[order(-d_trips_week)][seq_len(.N%/%2), 
++    .... [TRUNCATED] 
+
+> selection <- list()
+
+> for (s in names(dropped)) {
++     d <- rd[!id %in% dropped[[s]]]
++     dens <- rddensity(X = d$age, c = cutoff_age)
++     fit <- rdrobust(y = d$d_trips_week, x = d$rv, c = 0, fuzzy = d$treated, 
++         h = h_sel)
++     excess <- max(0, 1 - dens$hat$right/dens$hat$left)
++     near <- d[age < cut .... [TRUNCATED] 
+
+> selection <- rbindlist(selection)
+
+> all_rnu <- persons[rnu == 1 & has_pre_card == 1]
+
+> fit_all <- rdrobust(y = all_rnu$d_trips_week, x = all_rnu$rv, 
++     c = 0, fuzzy = all_rnu$treated)
+
+> selection <- rbind(selection, cbind(data.table(scenario = "all_rnu"), 
++     tidy_rd(fit_all)[, .(coef, se, p, f, n)]), fill = TRUE)
+
+> print(selection)
+       scenario  density_p    excess      coef        se            p
+         <char>      <num>     <num>     <num>     <num>        <num>
+1:        holds 0.75655672 0.0000000 2.6354888 0.6226455 1.673440e-05
+2:       random 0.14396388 0.3141859 2.6909611 0.6825004 2.327761e-05
+3: light_riders 0.05561244 0.4012898 1.2859466 0.8884598 1.757666e-01
+4: riding_falls 0.05175751 0.3861643 0.7176006 0.8413183 4.767222e-01
+5: riding_rises 0.08138259 0.3702974 4.4750568 0.5135822 7.702065e-19
+6:      all_rnu         NA        NA 2.2641754 0.9662256 1.544677e-02
+        lower    upper        f     n
+        <num>    <num>    <num> <int>
+1:  2.6354888 2.635489       NA    NA
+2:  0.2067576 4.378985       NA    NA
+3: -1.7397677 3.812594       NA    NA
+4: -2.4298302 3.175994       NA    NA
+5:  1.9790318 6.371650       NA    NA
+6:         NA       NA 45.29353  7301
+
+> power <- main[, .(outcome, fe, n, se, pre_mean)]
+
+> power[, `:=`(effect, fifelse(outcome %in% c("avg_km", 
++     "avg_min"), NA, pre_mean/3))]
+
+> power[, `:=`(n_needed, ceiling(n * ((qnorm(0.975) + 
++     qnorm(0.8)) * se/effect)^2))]
+
+> print(power)
+          outcome     fe     n        se   pre_mean     effect n_needed
+           <char> <char> <int>     <num>      <num>      <num>    <num>
+ 1:    trips_week     no  1356 0.5226849  7.8391507  2.6130502      426
+ 2:    trips_week    yes  1368 0.5046145  7.8288292  2.6096097      402
+ 3:       km_week     no  1318 4.6570528 62.0359559 20.6786520      525
+ 4:       km_week    yes  1276 4.3085824 61.8525159 20.6175053      438
+ 5:        avg_km     no   999 0.1212121  7.8170583         NA       NA
+ 6:        avg_km    yes  1071 0.1140923  7.8291387         NA       NA
+ 7:       avg_min     no  1042 0.3137956 23.2680397         NA       NA
+ 8:       avg_min    yes  1082 0.3008707 23.3084858         NA       NA
+ 9:        to_pgf     no  1205 0.1313686  1.4809172  0.4936391      670
+10:        to_pgf    yes  1211 0.1247894  1.4776466  0.4925489      611
+11:      from_pgf     no  1345 0.1164130  0.8286835  0.2762278     1875
+12:      from_pgf    yes  1208 0.1208184  0.8245364  0.2748455     1833
+13:   to_downtown     no  1497 0.2772462  3.7854089  1.2618030      568
+14:   to_downtown    yes  1433 0.2745425  3.7373804  1.2457935      547
+15: from_downtown     no  1447 0.2295181  2.6105806  0.8701935      791
+16: from_downtown    yes  1484 0.2129642  2.6527384  0.8842461      676
+
+> data_note <- paste0("Data: placeholder application and card data built in 1_simulate_data.R to match the structure ", 
++     "I expect from CETUD; application data cover applicants, card data cover every rider with a card registered to a national ID. ", 
++     "Station coordinates are from Google  ..." ... [TRUNCATED] 
+
+> method_note <- paste0("I report the local linear estimate with a triangular kernel and, in parentheses, the robust ", 
++     "bias-corrected standard error (Calonico, Cattaneo and Titiunik, 2014). The sample is riders on the RNU ", 
++     "who applied for the social fare as students and held a reg ..." ... [TRUNCATED] 
+
+> col_names <- outcome_info$short_en
+
+> tab_row <- function(label, values) as.data.table(setNames(as.list(c(label, 
++     values)), c("", col_names)))
+
+> m_no <- main[fe == "no"][match(outcomes, outcome)]
+
+> m_fe <- main[fe == "yes"][match(outcomes, outcome)]
+
+> tab_main <- rbind(tab_row("Social fare, no station fixed effects", 
++     fmt_coef(m_no$coef, m_no$p)), tab_row("", fmt_se(m_no$se)), 
++     tab_row("First-stage F", fmt_num(m_no$f, 1)), tab_row("Social fare, origin station fixed effects", 
++         fmt_coef(m_fe$coef, m_fe$p)), tab_row("", fmt_s .... [TRUNCATED] 
+
+> write_table(tab_main, file.path(tabsfigspath, "tab_main"), 
++     "Effect of the social fare on BRT use, fuzzy RD at age 25", 
++     paste0(data_note, method_note, "The outcome is the change from 1 May to 6 September 2026 to 15 February to 30 April 2027. ", 
++         "Treatment is approval for th ..." ... [TRUNCATED] 
+
+> b <- balance[match(outcomes, outcome)]
+
+> tab_balance <- rbind(tab_row("Mean before, ages 25 to 25 + bandwidth", 
++     fmt_num(b$mean_pre)), tab_row("Discontinuity before", fmt_coef(b$coef_pre, 
++     b$p_pre)), tab_row("", fmt_se(b$se_pre)), tab_row("Mean after, ages 25 to 25 + bandwidth", 
++     fmt_num(b$mean_post)), tab_row("Disconti ..." ... [TRUNCATED] 
+
+> write_table(tab_balance, file.path(tabsfigspath, "tab_balance"), 
++     "Outcome levels at age 25, before the announcement and after cards started working", 
++     paste0(data_note, method_note, "Each discontinuity is a reduced form on the outcome level at the optimal bandwidth ", 
++         "of t ..." ... [TRUNCATED] 
+
+> pl <- function(s, col) placebo[spec == s][match(outcomes, 
++     outcome)][[col]]
+
+> tab_placebo <- rbind(tab_row("Age 25, real cutoff", 
++     fmt_coef(pl("cutoff_25", "coef"), pl("cutoff_25", "p"))), 
++     tab_row("", fmt_se(pl("cutoff_25", "se"))), tab_row("Age 24, ages under 25", 
++         fmt_coef(pl("cutoff_24", "coef"), pl("cutoff_24", "p"))), 
++     tab_row("", fmt_se(pl .... [TRUNCATED] 
+
+> write_table(tab_placebo, file.path(tabsfigspath, "tab_placebo"), 
++     "Reduced-form discontinuities at the real and placebo cutoffs", 
++     paste0(data_note, method_note, "Each cell is a reduced form on the change in the outcome at its own optimal bandwidth. ", 
++         "Only the first row sh ..." ... [TRUNCATED] 
+
+> v <- function(key, col) validity[[col]][validity$test == 
++     key]
+
+> tab_validity <- data.table(c("Density of age, RNU riders before the announcement", 
++     "Density of age, RNU riders after cards started working", 
++     "Density of age, student applicants", "First stage, approved for the social fare", 
++     "", "RNU status before the announcement", ""), c(fmt_ .... [TRUNCATED] 
+
+> setnames(tab_validity, c("", "Estimate", "p-value", 
++     "Observations"))
+
+> write_table(tab_validity, file.path(tabsfigspath, 
++     "tab_validity"), "Checks on the regression discontinuity at age 25", 
++     paste0(data_note, "Density rows report the jackknife t-statistic of the density test (Cattaneo, Jansson and Ma, 2020). ", 
++         "The RNU row uses every rider wi ..." ... [TRUNCATED] 
+
+> sel_label <- c(holds = "Students over 25 apply as often as students under 25", 
++     random = "Half of students over 25 do not apply, at random", 
++     light_riders = "Half do not apply: the lightest riders", 
++     riding_falls = "Half do not apply: those whose riding would fall", 
++     riding .... [TRUNCATED] 
+
+> tab_selection <- rbindlist(lapply(seq_len(nrow(selection)), 
++     function(r) {
++         x <- selection[r]
++         rbind(data.table(a = sel_label[[x$scenario]], b = fmt_num(x$density_p, 
++             3), c = fmt_coef(x$coef, x$p), d = fmt_num(x$lower), 
++             e = fmt_num(x$upper)), da .... [TRUNCATED] 
+
+> setnames(tab_selection, c("", "Density test p-value", 
++     "Estimate", "Lower bound", "Upper bound"))
+
+> write_table(tab_selection, file.path(tabsfigspath, 
++     "tab_selection"), "Effect on trips per week when students over 25 apply less often", 
++     paste0(data_note, "Each row except the last drops half of the student applicants 25 and over, chosen as described, ", 
++         "and re-estimates t ..." ... [TRUNCATED] 
+
+> pw_no <- power[fe == "no"][match(outcomes, outcome)]
+
+> pw_fe <- power[fe == "yes"][match(outcomes, outcome)]
+
+> tab_power <- rbind(tab_row("Riders in the bandwidth, no station fixed effects", 
++     fmt_num(pw_no$n, 0)), tab_row("Riders needed, no station fixed effects", 
++     fmt_num(pw_no$n_needed, 0)), tab_row("Riders in the bandwidth, origin station fixed effects", 
++     fmt_num(pw_fe$n, 0)), tab_row( .... [TRUNCATED] 
+
+> write_table(tab_power, file.path(tabsfigspath, "tab_sample_size"), 
++     "Student applicants within the bandwidth needed to detect the effect in the literature", 
++     paste0(data_note, "Riders needed gives 80% power at the 5% level to detect a rise of a third over the pre-period ", 
++         " ..." ... [TRUNCATED] 
+
+> fwrite(bw, file.path(tabsfigspath, "tab_bandwidth.csv"))
+
+> fwrite(es, file.path(tabsfigspath, "tab_by_month.csv"))
+
+> age_lab <- "Age on 15 January 2027"
+
+> save_fig <- function(p, name, w = 7, h = 4.5) ggsave(file.path(tabsfigspath, 
++     paste0(name, ".png")), p, width = w, height = h, dpi = 200)
+
+> dens <- rbind(data.table(age = riders_pre$age, group = "Riders before the announcement"), 
++     data.table(age = riders_post$age, group = "Riders after cards started working"))
+
+> dens[, `:=`(group, factor(group, c("Riders before the announcement", 
++     "Riders after cards started working")))]
+
+> p <- ggplot(dens[age >= 15 & age <= 40], aes(x = age)) + 
++     geom_histogram(aes(fill = age < cutoff_age), binwidth = 0.5, 
++         boundary = cutoff_age, colour = "white") + geom_vline(xintercept = cutoff_age, 
++     linetype = "dashed", colour = "grey40") + facet_wrap(~group, 
++     ncol = 1 .... [TRUNCATED] 
+
+> save_fig(p, "fig_density_age", h = 6)
+
+> pd <- rd_plot_data(rd$age, rd$treated, cutoff_age, 
++     fs$bws[1, 1], window)
+
+> save_fig(plot_rd(pd$bins, pd$fits, cutoff_age, "Share approved for the social fare", 
++     age_lab, jump_label = paste0("+", round(100 * pd$jump), " pp")), 
++     "fig_first_stage")
+
+> pr <- persons[has_pre_card == 1]
+
+> pd <- rd_plot_data(pr$age, pr$rnu, cutoff_age, rnu_check$bws[1, 
++     1], window)
+
+> save_fig(plot_rd(pd$bins, pd$fits, cutoff_age, "Share of riders on the RNU", 
++     age_lab), "fig_rnu_continuity")
+
+> for (o in outcomes) for (spec in c("no", "yes")) {
++     pd <- plots[[paste(o, spec)]]
++     m <- main[outcome == o & fe == spec]
++     lab <- outcome_info[outcome == o, label_en]
++     p <- plot_rd(pd$bins, pd$fits, cutoff_age, paste0("Change in ", 
++         tolower(substr(lab, 1, 1)), substr(la .... [TRUNCATED] 
+
+> bw_plot <- merge(bw, outcome_info[, .(outcome, short_en)], 
++     by = "outcome")
+
+> bw_plot[, `:=`(short_en, factor(short_en, outcome_info$short_en))]
+
+> p <- ggplot(bw_plot, aes(x = mult, y = coef, colour = fe)) + 
++     geom_hline(yintercept = 0, colour = "grey50") + geom_pointrange(aes(ymin = coef - 
++     1.96 * se, ymax = coef + 1.96 * se), position = position_dodge(width = 0.1), 
++     size = 0.3) + facet_wrap(~short_en, scales = "free_y", nc .... [TRUNCATED] 
+
+> save_fig(p, "fig_bandwidth", w = 10, h = 5.5)
+
+> for (o in outcomes) {
++     d <- es[outcome == o & fe == "no", .(rel = rel_approval, 
++         est = coef, lo, hi)]
++     lab <- outcome_info[outcome == o, label_en]
++     save_fig(plot_es(d, "Months since approval, January 2027 = 0", 
++         paste0("Effect on change in ", tolower(substr(lab,  .... [TRUNCATED] 
+
+> st_xy <- stations[, .(station_id, station_name, lat, 
++     lon)]
+
+> map_from <- merge(st_xy, od_social$from, by = "station_id")
+
+> map_to <- merge(st_xy, od_social$to, by = "station_id")
+
+> pairs <- merge(od_social$pairs, st_xy[, .(from_id = station_id, 
++     lat0 = lat, lon0 = lon, from_name = station_name)], by = "from_id")
+
+> pairs <- merge(pairs, st_xy[, .(to_id = station_id, 
++     lat1 = lat, lon1 = lon, to_name = station_name)], by = "to_id")
+
+> arc <- function(lat0, lon0, lat1, lon1, bend = 0.12, 
++     n = 24) {
++     k <- cos(lat0 * pi/180)
++     dx <- (lon1 - lon0) * k
++     dy <- lat1 - lat0
++     cx <- (lon0 * k + lon1 * k)/2 + bend * dy
++     cy <- (lat0 + lat1)/2 - bend * dx
++     t <- seq(0, 1, length.out = n)
++     x <- (1 - t)^ .... [TRUNCATED] 
+
+> arcs <- rbindlist(lapply(seq_len(nrow(pairs)), function(i) {
++     a <- with(pairs[i], arc(lat0, lon0, lat1, lon1))
++     data.table(pair = i, lon = a$lon, lat = a$lat)
++ }))
+
+> dashboard_inputs <- list(outcome_info = outcome_info, 
++     main = main, plots = plots, es = es, map = list(from = map_from, 
++         to = map_to, pairs = pairs, arcs = arcs, stations = st_xy), 
++     meta = list(n_rd = nrow(rd), cutoff = cutoff_age, n_social_riders = uniqueN(persons[social_pos .... [TRUNCATED] 
+
+> saveRDS(dashboard_inputs, file.path(gendatapath, "dashboard_inputs.rds"))

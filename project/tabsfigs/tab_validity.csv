@@ -1,0 +1,8 @@
+"",Estimate,p-value,Observations
+"Density of age, RNU riders before the announcement",0.16,0.874,"39,793"
+"Density of age, RNU riders after cards started working",-1.54,0.124,"63,206"
+"Density of age, student applicants",0.31,0.757,"4,561"
+"First stage, approved for the social fare",0.84***,"","1,380"
+"",(0.04),"",""
+RNU status before the announcement,-0.01,"","6,937"
+"",(0.02),"",""

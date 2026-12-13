@@ -1,0 +1,24 @@
+station_order,station_id,station_name,lat,lon,coord_source
+1,papa_gueye_fall,Papa Gueye Fall,14.6771723,-17.4406333,Google Maps
+2,grande_mosquee,Grande Mosquée,14.6824792,-17.4442215,Google Maps
+3,place_de_la_nation,Place de la Nation,14.6958293,-17.4503446,Google Maps
+4,dial_diop,Dial Diop,14.6996386,-17.4535893,Google Maps
+5,grand_dakar,Grand Dakar,14.704654,-17.4582849,Google Maps
+6,liberte_1,Liberté 1,14.7091025,-17.4615706,Google Maps
+7,sacre_coeur,Sacré-Cœur,14.717253,-17.4665541,Google Maps
+8,liberte_5,Liberté 5,14.7207417,-17.4642523,Google Maps
+9,liberte_6,Liberté 6,14.7265442,-17.4588911,Google Maps
+10,khar_yalla,Khar Yalla,14.7311329,-17.456752,Google Maps
+11,scat_urbam,Scat Urbam,14.736952,-17.4551692,Google Maps
+12,cardinal_hyacinthe_thiandoum,Cardinal Hyacinthe Thiandoum,14.7412882,-17.4514292,Google Maps
+13,grand_medine,Grand Médine,14.7476582,-17.4448313,Google Maps
+14,police_parcelles,Police Parcelles,14.7508449,-17.4393826,Google Maps
+15,croisement_22,Croisement 22,14.75366,-17.4336062,Google Maps
+16,parcelles,Parcelles,14.7623289,-17.4251019,Google Maps
+17,ndingala,Ndingala,14.7643581,-17.4203762,Google Maps
+18,golf_sud,Golf Sud,14.7670126,-17.4141354,Google Maps
+19,dalal_jam,Dalal Jam,14.7710304,-17.4086664,Google Maps
+20,fith_mith,Fith Mith,14.775214,-17.4062032,Google Maps
+21,golf_nord,Golf Nord,14.7761935,-17.3987204,Google Maps
+22,gueule_tapee,Gueule Tapée,14.7742,-17.3930,Midpoint of Golf Nord and Préfecture de Guédiawaye; not on Google Maps
+23,prefecture_guediawaye,Préfecture de Guédiawaye,14.7721729,-17.3872372,Google Maps

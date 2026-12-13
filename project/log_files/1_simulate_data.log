@@ -1,0 +1,473 @@
+Run on 2026-12-12 22:59:17 
+
+
+> set.seed(20270115)
+
+> scale_riders <- 10
+
+> share_nonrnu_in_card_data <- 0.05
+
+> n_riders <- 1e+05 * scale_riders
+
+> share_rnu <- 0.2
+
+> share_id_linked <- 0.2
+
+> id_link_freq_slope <- 0.8
+
+> age_min_cni <- 15
+
+> age_max_triangle <- 82
+
+> student_share_young <- 0.4
+
+> student_share_old <- 0.02
+
+> share_female_head <- 0.15
+
+> share_unemployed <- 0.12
+
+> share_disabled <- 0.03
+
+> n_approved <- 4000 * scale_riders
+
+> n_approved_under25 <- 1000 * scale_riders
+
+> n_approved_60plus <- 1200 * scale_riders
+
+> share_rejected <- 0.2
+
+> share_processing <- 0.1
+
+> share_applicants_prior_card <- 0.8
+
+> share_approved_ineligible <- 0.03
+
+> share_students_approved_under25 <- 0.9
+
+> share_students_approved_over25 <- 0.05
+
+> age_max_student_applicant <- 35
+
+> share_pickup_first2w <- 0.7
+
+> mean_late_delay_days <- 21
+
+> share_never_ride <- 0.05
+
+> base_weekly_trips_median <- 3.36 * 0.3 * 0.8 * 7
+
+> sd_log_frequency <- 0.6
+
+> age_slope_frequency <- -0.01
+
+> sd_log_drift <- 0.12
+
+> date_holiday_start <- as.IDate("2026-07-01")
+
+> date_holiday_end <- as.IDate("2026-09-30")
+
+> student_holiday_factor <- 0.6
+
+> dow_factor <- c(Sun = 0.45, Mon = 1.15, Tue = 1.15, 
++     Wed = 1.15, Thu = 1.15, Fri = 1.15, Sat = 0.8)
+
+> share_commute_trips <- 0.75
+
+> share_social_trips_on_new_card <- 0.9
+
+> fare_discount <- 0.5
+
+> elasticity_week1 <- -0.57
+
+> elasticity_month1 <- -0.41
+
+> end_to_end_min <- 45
+
+> station_access_min <- 4
+
+> sd_travel_min <- 3
+
+> station_weights <- data.table(station_id = c("papa_gueye_fall", 
++     "grande_mosquee", "place_de_la_nation", "dial_diop", "grand_dakar", 
++     "liberte_1", "sacre_coeur", "liberte_5", "liberte_6", "khar_yalla", 
++     "scat_urbam", "cardinal_hyacinthe_thiandoum", "grand_medine", 
++     "police_ ..." ... [TRUNCATED] 
+
+> rate_duplicate_rows <- 0.01
+
+> rate_missing_exit <- 0.03
+
+> rate_same_station <- 0.005
+
+> rate_station_variant <- 0.08
+
+> rate_station_unknown <- 0.001
+
+> rate_hour_no_zero <- 0.02
+
+> rate_slash_format <- 0.01
+
+> rate_missing_start <- 0.003
+
+> rate_default_1970 <- 0.002
+
+> rate_end_before_start <- 0.005
+
+> rate_exit_next_day <- 0.003
+
+> rate_missing_id <- 0.002
+
+> rate_id_format <- 0.01
+
+> rate_age_missing <- 0.005
+
+> rate_age_implausible <- 0.002
+
+> share_persons_age_off <- 0.01
+
+> rate_rnu_variant <- 0.05
+
+> rate_social_variant <- 0.05
+
+> rate_social_early <- 0.001
+
+> share_apps_duplicate <- 0.03
+
+> share_apps_rnu_flip <- 0.005
+
+> share_apps_cat_miss <- 0.02
+
+> share_apps_id_format <- 0.02
+
+> stations <- fread(file.path(rawdatapath, "stations.csv"), 
++     encoding = "UTF-8")
+
+> stations <- merge(stations, station_weights, by = "station_id")
+
+> setorder(stations, station_order)
+
+> n_st <- nrow(stations)
+
+> dist <- station_distances(stations, corridor_km)
+
+> km_mat <- matrix(0, n_st, n_st)
+
+> km_mat[cbind(match(dist$from_id, stations$station_id), 
++     match(dist$to_id, stations$station_id))] <- dist$km
+
+> riders <- data.table(person = seq_len(n_riders))
+
+> riders[, `:=`(age_ref, age_max_triangle - (age_max_triangle - 
++     age_min_cni) * sqrt(1 - runif(.N)))]
+
+> riders[, `:=`(rnu, rbinom(.N, 1, share_rnu))]
+
+> riders[, `:=`(female, rbinom(.N, 1, 0.5))]
+
+> riders[, `:=`(z_freq, rnorm(.N))]
+
+> riders[, `:=`(weekly_trips, base_weekly_trips_median * 
++     exp(sd_log_frequency * z_freq + age_slope_frequency * (age_ref - 
++         35)))]
+
+> alpha <- uniroot(function(a) mean(plogis(a + id_link_freq_slope * 
++     riders$z_freq)) - share_id_linked, c(-10, 10))$root
+
+> riders[, `:=`(id_linked_prior, rbinom(.N, 1, plogis(alpha + 
++     id_link_freq_slope * z_freq)))]
+
+> riders[, `:=`(student, rbinom(.N, 1, student_share_young + 
++     (student_share_old - student_share_young) * pmin(pmax((age_ref - 
++         19)/(32 - 19), 0), 1)))]
+
+> riders[, `:=`(female_head, female * (age_ref >= 18) * 
++     rbinom(.N, 1, share_female_head))]
+
+> riders[, `:=`(unemployed, (age_ref >= 18 & age_ref < 
++     60) * rbinom(.N, 1, share_unemployed))]
+
+> riders[, `:=`(disabled, rbinom(.N, 1, share_disabled))]
+
+> riders[, `:=`(eligible_cat, (student == 1 & age_ref < 
++     cutoff_age) | age_ref >= 60 | female_head == 1 | unemployed == 
++     1 | disabled == 1)]
+
+> riders[, `:=`(home, sample.int(n_st, .N, TRUE, stations$residential))]
+
+> riders[, `:=`(dest_main, sample.int(n_st, .N, TRUE, 
++     stations$attraction))]
+
+> for (i in 1:5) riders[dest_main == home, `:=`(dest_main, 
++     sample.int(n_st, .N, TRUE, stations$attraction))]
+
+> riders[dest_main == home, `:=`(dest_main, fifelse(home == 
++     1, 2, 1))]
+
+> riders[, `:=`(id, sprintf("%08x%08x", sample.int(.Machine$integer.max, 
++     .N), sample.int(.Machine$integer.max, .N)))]
+
+> n_applicants <- round(n_approved/(1 - share_rejected - 
++     share_processing))
+
+> n_rejected <- round(n_applicants * share_rejected)
+
+> n_processing <- n_applicants - n_approved - n_rejected
+
+> n_ineligible <- round(n_approved * share_approved_ineligible)
+
+> riders[, `:=`(statut, NA)]
+
+> riders[, `:=`(categorie, NA)]
+
+> draw <- function(pool, n) {
++     n <- min(n, length(pool))
++     prior <- riders$id_linked_prior[pool] == 1
++     n_prior <- min(round(n * share_applicants_prior_card), sum(prior))
++     c(pool[prior][sample.int(sum(prior), n_prior)], pool[!prior][sample.int(sum(!prior), 
++         n - n_prior)]) .... [TRUNCATED] 
+
+> claimed_category <- function(n) sample(c("etudiant", 
++     "sans_emploi", "femme_chef_menage", "handicap"), n, TRUE)
+
+> own_category <- quote(fcase(student == 1 & age_ref < 
++     cutoff_age, "etudiant", age_ref >= 60, "plus_60", disabled == 
++     1, "handicap", female_head == 1, "femme_chef_menage", default = "sans_emploi"))
+
+> a <- draw(riders[rnu == 1 & age_ref >= 60, person], 
++     n_approved_60plus)
+
+> riders[a, `:=`(statut = "accepte", categorie = "plus_60")]
+
+> pool <- riders[is.na(statut) & rnu == 1 & age_ref < 
++     60 & !(student == 1 & age_ref < age_max_student_applicant) & 
++     (female_head == 1 | unemployed == 1 | disabled == 1), person]
+
+> share_pool_under25 <- mean(riders$age_ref[pool] < 
++     cutoff_age)
+
+> n_other <- round((n_approved - n_approved_60plus - 
++     n_ineligible - n_approved_under25)/(1 - share_pool_under25))
+
+> a <- draw(pool, n_other)
+
+> riders[a, `:=`(statut = "accepte", categorie = eval(own_category))]
+
+> students <- riders[is.na(statut) & rnu == 1 & student == 
++     1 & age_ref < age_max_student_applicant, person]
+
+> n_student_applicants_under25 <- (n_approved_under25 - 
++     riders[statut == "accepte" & age_ref < cutoff_age, .N])/share_students_approved_under25
+
+> share_students_apply <- n_student_applicants_under25/sum(riders$age_ref[students] < 
++     cutoff_age)
+
+> a <- draw(students, round(share_students_apply * length(students)))
+
+> u <- runif(length(a))
+
+> riders[a, `:=`(categorie, "etudiant")]
+
+> riders[a, `:=`(statut, fifelse(age_ref < cutoff_age, 
++     fcase(u < share_students_approved_under25, "accepte", u < 
++         (1 + share_students_approved_under25)/2, "rejete", default = "en_cours"), 
++     fifelse(u < share_students_approved_over25, "accepte", "rejete")))]
+
+> a <- draw(riders[is.na(statut) & rnu == 0, person], 
++     max(n_approved - riders[statut == "accepte", .N], 0))
+
+> riders[a, `:=`(statut = "accepte", categorie = claimed_category(.N))]
+
+> not_student <- quote(!(student == 1 & age_ref < age_max_student_applicant))
+
+> n_left <- max(n_rejected - riders[statut == "rejete", 
++     .N], 0)
+
+> a <- draw(riders[is.na(statut) & rnu == 0, person], 
++     round(n_left/2))
+
+> riders[a, `:=`(statut = "rejete", categorie = claimed_category(.N))]
+
+> a <- draw(riders[is.na(statut) & rnu == 1 & eligible_cat == 
++     TRUE & eval(not_student), person], max(n_rejected - riders[statut == 
++     "rejete", .N], 0))
+
+> riders[a, `:=`(statut = "rejete", categorie = eval(own_category))]
+
+> a <- draw(riders[is.na(statut) & rnu == 1 & eligible_cat == 
++     TRUE & eval(not_student), person], max(n_processing - riders[statut == 
++     "en_cours", .N], 0))
+
+> riders[a, `:=`(statut = "en_cours", categorie = eval(own_category))]
+
+> acc <- riders[statut == "accepte", which = TRUE]
+
+> u <- runif(length(acc))
+
+> delay <- fifelse(u < share_pickup_first2w, runif(length(acc), 
++     0, 14), 14 + rexp(length(acc), 1/mean_late_delay_days))
+
+> delay[u >= 1 - share_never_ride] <- NA
+
+> riders[, `:=`(card_start, as.IDate(NA))]
+
+> riders[acc, `:=`(card_start, date_cards_start + as.integer(floor(delay)))]
+
+> riders[card_start > date_trips_end, `:=`(card_start, 
++     NA)]
+
+> riders[, `:=`(in_card_data, (id_linked_prior == 1 | 
++     !is.na(card_start)) & (rnu == 1 | runif(.N) < share_nonrnu_in_card_data))]
+
+> fmt_ts <- function(date, minute) {
++     sprintf("%02d:%02d %02d%02d%04d", minute%/%60, minute%%60, 
++         mday(date), month(date), year(date))
++ }
+
+> recode <- function(x, map) {
++     out <- x
++     for (v in names(map)) {
++         w <- which(x == v)
++         out[w] <- sample(map[[v]], length(w), TRUE)
++     }
++     out
++ }
+
+> variants <- lapply(seq_len(n_st), function(s) {
++     nm <- stations$station_name[s]
++     c(nm, toupper(nm), stri_trans_general(nm, "Latin-ASCII"), 
++         paste0(stations$station_id[s], " "))
++ })
+
+> names(variants) <- stations$station_id
+
+> variants$papa_gueye_fall <- c(variants$papa_gueye_fall, 
++     "Pape Gueye Fall", "Petersen")
+
+> variants$liberte_6 <- c(variants$liberte_6, "Liberte6")
+
+> variants$place_de_la_nation <- c(variants$place_de_la_nation, 
++     "Pl. de la Nation")
+
+> variants$cardinal_hyacinthe_thiandoum <- c(variants$cardinal_hyacinthe_thiandoum, 
++     "Cardinal Thiandoum")
+
+> variants$prefecture_guediawaye <- c(variants$prefecture_guediawaye, 
++     "Prefecture Guediawaye")
+
+> cu <- riders[in_card_data == TRUE]
+
+> cu[, `:=`(drift, exp(rnorm(.N, 0, sd_log_drift)))]
+
+> age_off_people <- sample(cu$person, round(share_persons_age_off * 
++     nrow(cu)))
+
+> approved_people <- riders[statut == "accepte", person]
+
+> days <- seq(date_trips_start, date_trips_end, by = 1)
+
+> span <- as.numeric(date_trips_end - date_trips_start)
+
+> trips_dir <- file.path(rawdatapath, "card_trips")
+
+> dir.create(trips_dir, showWarnings = FALSE)
+
+> injected <- list()
+
+> add_count <- function(name, n) injected[[name]] <<- sum(injected[[name]], 
++     n)
+
+> n_written <- 0
+
+> for (mo in unique(format(days, "%Y-%m"))) {
++     trip_list <- list()
++     for (day in as.list(days[format(days, "%Y-%m") == mo])) {
++         f_dow <- dow_factor[wday(day)]
++         f_hol <- if (day >= date_holiday_start & day <= date_holiday_end) 
++             fifelse(cu$student == 1, student .... [TRUNCATED] 
+2026-05 written
+2026-06 written
+2026-07 written
+2026-08 written
+2026-09 written
+2026-10 written
+2026-11 written
+2026-12 written
+2027-01 written
+2027-02 written
+2027-03 written
+2027-04 written
+
+> apps <- riders[!is.na(statut), .(id_national_hash = id, 
++     rnu_statut = as.character(rnu), age = sprintf("%.1f", age_ref - 
++         runif(.N, 0, 0.35)), sexe = fifelse(female == 1, "F", 
++         "M"), categorie, statut_de_demande = statut)]
+
+> i <- sample.int(nrow(apps), round(share_apps_duplicate * 
++     nrow(apps)))
+
+> dups <- apps[i][, `:=`(statut_de_demande, "rejete")]
+
+> apps <- rbind(apps, dups)
+
+> injected$apps_duplicate <- length(i)
+
+> i <- sample.int(nrow(apps), round(share_apps_rnu_flip * 
++     nrow(apps)))
+
+> apps[i, `:=`(rnu_statut, fifelse(rnu_statut == "1", 
++     "0", "1"))]
+
+> injected$apps_rnu_conflicts_with_card <- length(i)
+
+> i <- sample.int(nrow(apps), round(share_apps_cat_miss * 
++     nrow(apps)))
+
+> apps[i, `:=`(categorie, "")]
+
+> injected$apps_category_missing <- length(i)
+
+> i <- sample.int(nrow(apps), round(share_apps_id_format * 
++     nrow(apps)))
+
+> apps[i, `:=`(id_national_hash, paste0(toupper(id_national_hash), 
++     " "))]
+
+> injected$apps_id_case_or_space <- length(i)
+
+> apps[, `:=`(statut_de_demande, recode(statut_de_demande, 
++     list(accepte = c("accepte", "accepte", "Accepté", "ACCEPTE", 
++         "accepted"), en_cours = c("en_cours", "En cours", "processing"), 
++         rejete = c("rejete", "Rejeté", "refusé", "REJETE"))))]
+
+> apps[, `:=`(categorie, recode(categorie, list(etudiant = c("etudiant", 
++     "Étudiant", "ETUDIANT ", "etudiante"), plus_60 = c("plus_60", 
++     "60+", "Plus de 60 ans"), femme_chef_menage = c("femme_chef_menage", 
++     "Femme chef de ménage"), sans_emploi = c("sans_emploi", 
++     "Sans emploi ..." ... [TRUNCATED] 
+
+> apps[, `:=`(sexe, recode(sexe, list(F = c("F", "F", 
++     "Femme", "f"), M = c("M", "M", "Homme", "m"))))]
+
+> apps[, `:=`(rnu_statut, recode(rnu_statut, list(`1` = c("1", 
++     "1", "oui"), `0` = c("0", "0", "non"))))]
+
+> injected$apps_without_card_data <- riders[!is.na(statut) & 
++     in_card_data == FALSE, .N]
+
+> apps <- apps[sample.int(.N)]
+
+> fwrite(apps, file.path(rawdatapath, "applications.csv"), 
++     bom = TRUE)
+
+> fwrite(data.table(problem = names(injected), rows = unlist(injected)), 
++     file.path(rawdatapath, "data_problems_injected.csv"))
+
+> saveRDS(riders[in_card_data == TRUE | !is.na(statut), 
++     .(id, age_ref, rnu, student, id_linked_prior, statut, card_start, 
++         in_card_data)], file.path(gendatapath, "sim_truth.rds"))
+
+> cat("Trips written:", n_written, "\nApplications written:", 
++     nrow(apps), "\n")
+Trips written: 25271222 
+Applications written: 58857 

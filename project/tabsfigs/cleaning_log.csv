@@ -1,0 +1,27 @@
+step,rows
+Applications: rows read,25043350
+"Applications: missing ID, dropped",24984493
+Applications: status unreadable,24984493
+"Applications: category missing or unreadable, set to inconnue",24985670
+"Applications: repeat applications by the same person, kept the most advanced status",24986207
+Trips: rows read,26941271
+"Trips: exact duplicate rows, dropped",25003879
+"Trips: missing ID, dropped",24988368
+"Trips: entry station unknown, set to missing",24986429
+"Trips: exit station unknown, set to missing",24986425
+Trips: no exit tap,25042499
+"Trips: entry time missing or unreadable, dropped",24990555
+"Trips: dated outside the data window, dropped",24988348
+"Trips: exit time before entry time, duration set to missing",24993700
+"Trips: over 3 hours between taps, exit treated as missing",24990261
+"Trips: entry and exit at the same station, dropped",24994072
+"Trips: social fare flag unreadable, set to 0",24984493
+"Trips: social fare flag before cards worked, set to 0",24994843
+"Trips: age missing or implausible, set to missing",24997851
+Trips: RNU status unreadable,24984493
+"Persons: ages that disagree by over a year across rows, used the median",715
+"Applications: applicant has no registered card trips, not in the analysis",18422
+"Persons: RNU status differs between application and card data, used the application",206
+"Persons: no usable age, dropped",0
+Persons: in card data,71512
+Persons: RNU with a registered card before the announcement (RD sample),39793

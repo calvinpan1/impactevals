@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Checks on the regression discontinuity at age 25}
+\begin{tabular}{lccc}
+\hline\hline
+ & Estimate & p-value & Observations \\
+\hline
+Density of age, RNU riders before the announcement & 0.16 & 0.874 & 39,793 \\
+Density of age, RNU riders after cards started working & -1.54 & 0.124 & 63,206 \\
+Density of age, student applicants & 0.31 & 0.757 & 4,561 \\
+First stage, approved for the social fare & 0.84*** &  & 1,380 \\
+ & (0.04) &  &  \\
+RNU status before the announcement & -0.01 &  & 6,937 \\
+ & (0.02) &  &  \\
+\hline\hline
+\end{tabular}
+\begin{minipage}{0.95\textwidth}\footnotesize \vspace{0.5em} Data: placeholder application and card data built in 1\_simulate\_data.R to match the structure I expect from CETUD; application data cover applicants, card data cover every rider with a card registered to a national ID. Station coordinates are from Google Maps. Density rows report the jackknife t-statistic of the density test (Cattaneo, Jansson and Ma, 2020). The RNU row uses every rider with a registered card before the announcement. Other rows report the local linear discontinuity and robust bias-corrected standard error. * p<0.10, ** p<0.05, *** p<0.01.\end{minipage}
+\end{table}

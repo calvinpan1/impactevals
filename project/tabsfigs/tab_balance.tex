@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Outcome levels at age 25, before the announcement and after cards started working}
+\begin{tabular}{lcccccccc}
+\hline\hline
+ & Trips/week & Km/week & Km/trip & Min/trip & To PGF & From PGF & To downtown & From downtown \\
+\hline
+Mean before, ages 25 to 25 + bandwidth & 7.84 & 62.04 & 7.82 & 23.27 & 1.48 & 0.83 & 3.79 & 2.61 \\
+Discontinuity before & 0.78* & 9.68* & 0.15 & 0.38 & 0.16 & 0.22 & 0.70** & 0.85*** \\
+ & (0.78) & (8.82) & (0.80) & (1.91) & (0.29) & (0.18) & (0.48) & (0.43) \\
+Mean after, ages 25 to 25 + bandwidth & 10.43 & 82.62 & 7.82 & 23.29 & 1.98 & 1.18 & 5.01 & 3.57 \\
+Discontinuity after & 2.99*** & 26.34** & 0.03 & 0.22 & 0.60* & 0.55** & 1.87*** & 1.80*** \\
+ & (1.16) & (12.20) & (0.74) & (1.75) & (0.36) & (0.26) & (0.67) & (0.61) \\
+\hline\hline
+\end{tabular}
+\begin{minipage}{0.95\textwidth}\footnotesize \vspace{0.5em} Data: placeholder application and card data built in 1\_simulate\_data.R to match the structure I expect from CETUD; application data cover applicants, card data cover every rider with a card registered to a national ID. Station coordinates are from Google Maps. I report the local linear estimate with a triangular kernel and, in parentheses, the robust bias-corrected standard error (Calonico, Cattaneo and Titiunik, 2014). The sample is riders on the RNU who applied for the social fare as students and held a registered card before it was announced on 7 September 2026. Each discontinuity is a reduced form on the outcome level at the optimal bandwidth of the main estimate. Before is 1 May to 6 September 2026; after is 15 February to 30 April 2027. * p<0.10, ** p<0.05, *** p<0.01.\end{minipage}
+\end{table}
